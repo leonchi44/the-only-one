@@ -90,6 +90,11 @@ VIEW.fit();globalThis.VIEW=VIEW;
 </div>
 <div id="mod" hidden></div>
 </div>
+<script>
+// Если 3D-графика выключена, говорим об этом, а не показываем вечную загрузку.
+addEventListener('error',e=>{const g=document.getElementById('go');if(!g.disabled||e.target!==window&&e.target.tagName!=='SCRIPT')return;let ok;try{ok=document.createElement('canvas').getContext('webgl2')}catch(e){}
+  g.textContent='Не запустилось';document.querySelector('#ttl p').textContent=ok?'Мир не загрузился. Обнови страницу, а если не поможет, открой игру в Chrome.':'В этом браузере выключена 3D-графика. Открой игру в свежем Chrome или Safari, либо включи в настройках браузера аппаратное ускорение.'},true);
+</script>
 <script type="module" src="game.js"></script>
 </body>
 </html>
