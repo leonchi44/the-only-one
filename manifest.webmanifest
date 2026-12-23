@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "The Only One",
   "short_name": "The Only One",
   "lang": "ru",
@@ -6,10 +7,18 @@
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#14181c",
-  "theme_color": "#14181c",
+  "background_color": "#14130f",
+  "theme_color": "#14130f",
   "icons": [
-    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }

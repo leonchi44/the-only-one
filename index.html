@@ -3,170 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#14181c">
+<meta name="theme-color" content="#14130f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>The Only One</title>
+<meta name="description" content="Игра на выживание от первого лица в мрачном лоу-поли мире за гигантской стеной.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="claude:search" content="Браузерная игра на выживание в пиксельной графике, вид сверху. Игрок исследует постапокалиптический мир за стеной, ищет вещи в магазинах, на свалке и в шахте, следит за здоровьем, голодом и жаждой, сражается с охранниками и зверями, чинит четыре электростанции (ветряную, угольную, газовую и атомную) и открывает ворота. Смена дня и ночи, дождь, торговец, собака-напарник. Работает на компьютере и на телефоне в горизонтальном положении.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Sans+Narrow:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#14181c;--ink:#f1ead8;--mute:#b3aa96;--panel:#20262bf2;--slot:#2d353b;--line:#4a545b;--acc:#f0a02c;--red:#d6493a;--blue:#4aa3d0;--green:#7fb552;--vw:1vw;--vh:1vh}
+:root{color-scheme:dark;--ink:#ece3cd;--mute:#b5a98f;--rust:#c8622c;--pan:#17140ff2;--ln:#5a4c3a;--vw:1vw;--vh:1vh}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:17px/1.35 "PT Sans Narrow",system-ui,sans-serif;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#14130f;color:var(--ink);font:17px/1.35 "PT Sans Narrow",system-ui,sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-/* вся игра лежит в #app: на телефоне в портрете он повёрнут набок */
-#app{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
-#app.rot{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
-button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
 [hidden]{display:none!important}
-#g{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;image-rendering:pixelated;user-select:none;-webkit-user-select:none}
-#hud{position:fixed;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;padding:max(12px,var(--st)) max(12px,var(--sr)) max(12px,var(--sb)) max(12px,var(--sl))}
-.bars{display:grid;gap:5px;width:min(210px,calc(var(--vw)*42))}
-.bar{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:center}
-.bar canvas{width:22px;height:22px;image-rendering:pixelated}
-.bar div{height:14px;background:#0009;border:2px solid #0c0f11;position:relative}
-.bar i{position:absolute;inset:0;width:100%;transform-origin:left;display:block}
-#right{position:absolute;top:max(12px,var(--st));right:max(12px,var(--sr));text-align:right;display:grid;gap:6px;justify-items:end;text-shadow:0 2px 0 #000}
-#clock{font-family:"Russo One",sans-serif;font-size:18px}
-#quest{background:#000a;border-right:0;padding:8px 12px;max-width:min(270px,calc(var(--vw)*46));font-size:16px}
-#quest b{color:var(--acc);display:block}
-.tb{pointer-events:auto;display:flex;gap:6px}
-.tb button{min-width:44px;height:44px;background:#000a;border:2px solid var(--line);padding:0 10px;font-size:15px}
-#bottom{position:absolute;left:0;right:0;bottom:max(10px,var(--sb));display:grid;justify-items:center;gap:8px}
-#prompt{background:#000c;padding:7px 14px;font-weight:700;pointer-events:auto;border:2px solid var(--acc)}
-#hot{display:flex;gap:4px;pointer-events:auto}
-#hot button{width:48px;height:48px;background:#000a;border:2px solid var(--line);position:relative;padding:0}
-#hot button.on{border-color:var(--acc);background:#3a2d12dd}
-#hot canvas{width:40px;height:40px;image-rendering:pixelated}
-#hot small{position:absolute;left:3px;top:0;font-size:13px;color:var(--mute)}
-#ammo{font-family:"Russo One",sans-serif;font-size:18px;text-shadow:0 2px 0 #000;min-height:24px}
-#toast{position:absolute;top:20%;left:0;right:0;display:grid;justify-items:center;gap:6px}
-#toast div{background:#000b;padding:7px 16px;font-size:18px;text-align:center;max-width:calc(var(--vw)*88)}
-#toast div.big{font:26px/1.15 "Russo One",sans-serif;color:var(--acc);padding:12px 22px}
-#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 30px #a01810}
-#modal{position:fixed;inset:0;display:grid;place-items:center;background:#0008;padding:10px}
-.pn{background:var(--panel);border:3px solid #0b0e10;box-shadow:0 0 0 2px var(--line);padding:16px;width:min(700px,100%);max-height:calc(var(--vh)*94);overflow:auto}
-.pn header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.pn h2{font:22px/1.1 "Russo One",sans-serif;margin:0}
-.pn h3{font-size:17px;margin:14px 0 8px;color:var(--mute);font-weight:400}
-.bt{min-height:44px;background:var(--acc);color:#241600;border:0;padding:0 16px;font-weight:700}
-.bt.alt{background:var(--slot);color:var(--ink);border:2px solid var(--line)}
-.bt:disabled{opacity:.4;cursor:default}
-.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:6px}
-.it{aspect-ratio:1;background:var(--slot);border:2px solid var(--line);position:relative;padding:0;display:grid;place-items:center}
-.it.sel{border-color:var(--acc)}
-.it canvas{width:72%;image-rendering:pixelated}
-.it b{position:absolute;right:4px;bottom:1px;font-size:15px;text-shadow:0 1px 0 #000,1px 0 0 #000}
-.info{min-height:54px;margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.info p{margin:0;flex:1 1 200px}
-.tr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
-.tr span{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.tr canvas{width:30px;height:30px;image-rendering:pixelated}
-#mapc{width:min(100%,calc((var(--vh)*94 - 100px)*1.29));display:block;margin:0 auto}
-#title{position:fixed;inset:0;display:grid;align-content:center;justify-items:start;padding:24px clamp(20px,calc(var(--vw)*7),96px);background:linear-gradient(90deg,#0c1013e8,#0c101399 45%,#0c101300 80%);gap:14px;overflow:auto}
-#title h1{font:clamp(44px,calc(var(--vw)*9),92px)/.95 "Russo One",sans-serif;margin:0;text-shadow:0 5px 0 #000}
-#title p{margin:0;max-width:44ch;font-size:19px}
-#title .row{display:flex;gap:10px;flex-wrap:wrap}
-#title .bt{min-height:52px;font-size:19px;padding:0 26px}
-#title ul{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;color:var(--mute);font-size:16px}
-#title li{display:contents}#title li b{color:var(--ink)}
-#cred{position:fixed;inset:0;background:#0b0d0f;display:grid;place-items:center;text-align:center;overflow:auto;padding:24px}
-#cred h1{font:clamp(38px,calc(var(--vw)*8),76px)/1 "Russo One",sans-serif;margin:0 0 20px}
-#cred p{margin:0 0 16px;font-size:20px}
-#touch{position:fixed;inset:0;pointer-events:none}
-#touch button{position:absolute;pointer-events:auto;width:58px;height:58px;border-radius:50%;background:#0008;border:2px solid #ffffff55;font-size:14px;padding:0;touch-action:none}
-.st{position:absolute;width:112px;height:112px;border-radius:50%;border:2px solid #ffffff55;background:#0003}
-.st i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#ffffff66}
-.nar #hot button{width:42px;height:42px}.nar #hot canvas{width:34px;height:34px}.nar .bars{width:calc(var(--vw)*36)}
-.tk{display:none!important}
-.touch{user-select:none;-webkit-user-select:none}
-.touch .keys,.touch h1 br{display:none!important}.touch .tk{display:grid!important}
-.touch #title{padding:14px max(28px,var(--sr)) 14px max(36px,calc(var(--sl) + 12px));gap:10px}
-.touch #title h1{font-size:calc(var(--vh)*17)}.touch #title p{font-size:17px;max-width:46ch}
-.touch .bars{width:170px;gap:4px}.touch .tb button{height:42px;font-size:14px}
-.touch #quest{position:fixed;left:calc(12px + var(--sl));top:calc(96px + var(--st));text-align:left;font-size:15px;line-height:1.2;padding:6px 10px}
-.touch #bottom{left:calc(165px + var(--sl));right:calc(250px + var(--sr));gap:5px}
-.touch #hot{max-width:100%}.touch #hot button{flex:1 1 44px;width:auto;min-width:30px;max-width:44px;height:44px}.touch #hot canvas{width:84%;height:auto}
-.touch #toast{top:15%}.touch #toast div{font-size:16px}.touch #toast div.big{font-size:21px;padding:9px 18px}
-#sL{left:calc(100px + var(--sl));bottom:28px}#sR{right:calc(44px + var(--sr));bottom:28px}
-.st{margin:0}#sL{left:calc(44px + var(--sl))}
-#tE{right:calc(166px + var(--sr));bottom:92px;width:64px!important;height:64px!important;border-color:#f0a02caa!important}
-#tR{right:calc(174px + var(--sr));bottom:22px}#tH{right:calc(92px + var(--sr));bottom:156px}
-.touch #modal{padding:6px max(10px,var(--sr)) 6px max(10px,var(--sl))}
-.touch .pn{padding:10px 12px;max-height:calc(var(--vh)*96)}.touch .pn header{margin-bottom:8px}.touch .pn h2{font-size:19px}.touch .info{margin-top:8px;min-height:48px}
-.touch .mp{display:flex;flex-direction:row-reverse;justify-content:center;gap:14px;width:auto!important;overflow:hidden}.touch .mp header{flex-direction:column;justify-content:flex-start}
-.touch #mapc{width:auto;height:calc(var(--vh)*96 - 28px);margin:0}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#app{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+#app.rot{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
+#g{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;outline:0}
+#hud,#touch{position:absolute;inset:0;pointer-events:none}
+#dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:#fff9;border-radius:50%;box-shadow:0 0 3px #000}
+#dot.on{width:12px;height:12px;margin:-6px;background:none;border:2px solid #ffe2b0}
+#pr{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);background:#0009;padding:5px 12px;font-weight:700;white-space:nowrap}
+#ring{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;transform:rotate(-90deg)}
+#bars{position:absolute;left:max(18px,var(--sl));bottom:max(16px,var(--sb));display:grid;gap:6px}
+.b{display:grid;grid-template-columns:18px 170px;gap:8px;align-items:center}
+.b svg{width:18px;height:18px;display:block}.b div{height:8px;background:#000a}.b i{display:block;height:100%;width:100%;transform-origin:left}
+#clk{position:absolute;right:max(18px,var(--sr));top:max(14px,var(--st));font:18px "Russo One",sans-serif;text-shadow:0 1px 4px #000;text-align:right}
+#log{position:absolute;right:max(18px,var(--sr));bottom:max(16px,var(--sb));display:grid;gap:4px;justify-items:end}
+#log div{background:#000a;padding:4px 10px;animation:o 3.4s forwards}@keyframes o{80%{opacity:1}to{opacity:0}}
+#reg{position:absolute;left:0;right:0;top:18%;text-align:center;font:clamp(24px,calc(var(--vw)*3),40px) "Russo One",sans-serif;text-shadow:0 2px 12px #000;opacity:0;transition:opacity 1.2s}
+#ttl{position:absolute;inset:0;display:grid;align-content:end;justify-items:start;padding:0 max(24px,calc(var(--vw)*6)) max(28px,calc(var(--vh)*9));gap:14px;background:linear-gradient(0deg,#0d0b08e6,#0d0b0800 70%)}
+#ttl h1{margin:0;font:clamp(46px,min(calc(var(--vw)*9.5),calc(var(--vh)*20)),124px)/.9 "Russo One",sans-serif;text-shadow:0 4px 24px #000a}
+#ttl p{margin:0;max-width:48ch;font-size:18px;text-shadow:0 1px 6px #000}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.bt{min-height:48px;padding:0 24px;background:var(--rust);color:#fff3df;border:0;font-weight:700;font-size:18px}.bt.alt{background:#0008;border:2px solid var(--ln)}
+.bt:disabled{opacity:.55}
+.keys{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mute)}.keys b{color:var(--ink)}
+#mod{position:absolute;inset:0;display:grid;place-items:center;background:#0a0805b0;padding:8px max(12px,var(--sr)) 8px max(12px,var(--sl))}
+.pn{background:var(--pan);border:2px solid var(--ln);padding:16px;width:min(640px,100%);max-height:calc(var(--vh)*94);overflow:auto}
+.pn header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.pn h2{margin:0;font:22px "Russo One",sans-serif}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.it{aspect-ratio:1;background:#2b241b;border:2px solid #40362a;padding:0;position:relative}.it.sel{border-color:var(--rust)}.it img{width:100%;height:100%;display:block;image-rendering:pixelated}.it b{position:absolute;right:5px;bottom:2px;text-shadow:0 1px 2px #000,0 0 2px #000}
+.tb{display:flex;gap:18px}.tb button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:20px "Russo One",sans-serif;padding:0;min-height:48px}.tb .on{color:var(--ink);border-color:var(--rust)}
+.rcs{display:grid;gap:8px}.rc{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:#2b241b;padding:8px 12px 8px 8px}.rc img{width:64px;height:64px;image-rendering:pixelated}.rc i{display:block;font-style:normal;color:var(--mute);font-size:15px}.rc b{font-size:18px}.rc .r{color:#e08a6a}.cts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.cts button{background:#2b241b;border:2px solid #40362a;min-height:44px;padding:0 12px;font-weight:700}.cts .on{border-color:var(--rust);background:#3d2a1b}
+.rc p{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:0 16px;color:var(--mute)}.rc .y{color:#a9c47f}.rc .bt{padding:0 16px}
+.inf{min-height:56px;margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.inf p{margin:0;flex:1 1 180px}
+.note{background:#c4b78f;color:#2c2418;padding:26px 24px;width:min(420px,100%);font-size:19px;line-height:1.45;max-height:calc(var(--vh)*92);overflow:auto}.note p{margin:0 0 14px}.note .bt{background:#5a4028}
+#amm{position:absolute;right:max(18px,var(--sr));bottom:max(16px,var(--sb));text-align:right;text-shadow:0 1px 4px #000;line-height:1}#amm b{display:block;font:28px "Russo One",sans-serif}#amm span{font-size:15px}.gun #log{bottom:82px}
+#scp{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent calc(var(--vh)*43),#000 calc(var(--vh)*44.5))}#scp:before,#scp:after{content:'';position:absolute;background:#000c}#scp:before{left:50%;top:6%;bottom:6%;width:2px;margin-left:-1px}#scp:after{top:50%;left:calc(50% - var(--vh)*44);width:calc(var(--vh)*88);height:2px;margin-top:-1px}
+#touch button{position:absolute;pointer-events:auto;width:58px;height:58px;border-radius:50%;background:#0007;border:2px solid #ffffff44;padding:0;font-size:14px;touch-action:none}
+#stk{position:absolute;left:calc(40px + var(--sl));bottom:30px;width:116px;height:116px;border-radius:50%;border:2px solid #ffffff44;background:#0003}#stk i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#ffffff55}
+#tE{right:calc(28px + var(--sr));bottom:104px;width:74px!important;height:74px!important;border-color:#c8622ccc!important}#tJ{right:calc(112px + var(--sr));bottom:58px}#tF{right:calc(28px + var(--sr));bottom:30px}#tI{right:calc(18px + var(--sr));top:calc(48px + var(--st))}#tG{right:calc(84px + var(--sr));top:calc(48px + var(--st))}#tQ{right:calc(112px + var(--sr));bottom:128px}#tS,#tA,#tR{display:none}.gun #tS,.gun #tA,.gun #tR{display:block}#tS{right:calc(110px + var(--sr));bottom:122px;width:74px!important;height:74px!important;border-color:#e05a3acc!important}#tA{right:calc(180px + var(--sr));bottom:92px}#tR{right:calc(180px + var(--sr));bottom:26px}
+.touch .keys{display:none}.touch #bars{left:max(18px,var(--sl));bottom:auto;top:max(14px,var(--st))}.touch .b{grid-template-columns:16px 110px}.touch #log{bottom:auto;top:max(14px,var(--st));right:auto;left:50%;transform:translateX(-50%);justify-items:center}.touch #ttl p{font-size:16px}.touch #clk{font-size:16px}.touch #amm{bottom:auto;top:calc(var(--st) + 118px)}.touch.gun #log{bottom:auto}.touch #amm b{font-size:22px}
 </style>
 </head>
 <body>
 <div id="app">
 <script>
-// Экран: на телефоне игра всегда горизонтальная. Если телефон держат вертикально, поворачиваем всё на 90°.
+// На телефоне игра всегда горизонтальная: если его держат вертикально, поворачиваем всё на 90°.
 const VIEW={w:innerWidth,h:innerHeight,rot:false,touch:matchMedia('(pointer:coarse)').matches,
   fit(){const w=innerWidth,h=innerHeight,a=document.getElementById('app');this.rot=this.touch&&h>w;this.w=this.rot?h:w;this.h=this.rot?w:h;
-    a.style.width=this.w+'px';a.style.height=this.h+'px';a.style.transform=this.rot?`translateX(${w}px) rotate(90deg)`:'none';
-    a.style.setProperty('--vw',this.w/100+'px');a.style.setProperty('--vh',this.h/100+'px');
-    a.classList.toggle('touch',this.touch);a.classList.toggle('rot',this.rot);a.classList.toggle('nar',this.w<640)},
-  // координаты пальца в повёрнутой игре
+    a.style.width=this.w+'px';a.style.height=this.h+'px';a.style.transform=this.rot?`translateX(${w}px) rotate(90deg)`:'none';a.style.setProperty('--vw',this.w/100+'px');a.style.setProperty('--vh',this.h/100+'px');a.classList.toggle('touch',this.touch);a.classList.toggle('rot',this.rot)},
   at(e){return this.rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}}};
-VIEW.fit();
+VIEW.fit();globalThis.VIEW=VIEW;
 </script>
-<canvas id="g" tabindex="0" aria-label="Игровой мир"></canvas>
-<div id="hurt"></div>
-<div id="touch" hidden>
-  <div class="st" id="sL"><i></i></div><div class="st" id="sR"><i></i></div>
-  <button id="tE">Взять</button>
-  <button id="tR">Перез.</button>
-  <button id="tH">Лечить</button>
-</div>
+<canvas id="g" tabindex="0" aria-label="Игровой мир от первого лица"></canvas>
+<div id="touch" hidden><div id="stk"><i></i></div><button id="tE">Взять</button><button id="tJ">Прыжок</button><button id="tF">Фонарь</button><button id="tI">Вещи</button><button id="tG" hidden>Оружие</button><button id="tQ" hidden>Убрать</button><button id="tS">Огонь</button><button id="tA">Прицел</button><button id="tR">Заряд</button></div>
 <div id="hud" hidden>
-  <div class="bars">
-    <div class="bar"><canvas id="iH" width="16" height="16"></canvas><div><i id="bH" style="background:var(--red)"></i></div></div>
-    <div class="bar"><canvas id="iF" width="16" height="16"></canvas><div><i id="bF" style="background:var(--acc)"></i></div></div>
-    <div class="bar"><canvas id="iW" width="16" height="16"></canvas><div><i id="bW" style="background:var(--blue)"></i></div></div>
+  <div id="scp" hidden></div><div id="dot"></div><svg id="ring" viewBox="0 0 52 52" hidden><circle cx="26" cy="26" r="22" fill="none" stroke="#0007" stroke-width="5"/><circle id="rc" cx="26" cy="26" r="22" fill="none" stroke="#ffd9a0" stroke-width="5" stroke-dasharray="138.2" stroke-dashoffset="138.2"/></svg><div id="pr" hidden></div>
+  <div id="bars">
+    <div class="b"><svg viewBox="0 0 16 16" fill="#c8402e" role="img" aria-label="Здоровье"><path d="M8 14 1.5 7.5a3.6 3.6 0 0 1 5-5L8 4l1.500-1.500a3.600 3.600 0 0 1 5 5z"/></svg><div><i id="bH" style="background:#c8402e"></i></div></div>
+    <div class="b"><svg viewBox="0 0 16 16" fill="#d0912f" role="img" aria-label="Сытость"><path d="M3 1v5a2 2 0 0 0 1.300 1.900V15h1.700V7.900A2 2 0 0 0 7.300 6V1H6.200v4.500H5.700V1H4.600v4.500H4.100V1zM10 1c-1.200 1-1.500 3-1.500 5.500 0 1.200.5 2 1.300 2.200V15h1.700V1z"/></svg><div><i id="bF" style="background:#d0912f"></i></div></div>
+    <div class="b"><svg viewBox="0 0 16 16" fill="#5a9cb5" role="img" aria-label="Вода"><path d="M8 1c3 4 5 6.500 5 9a5 5 0 0 1-10 0c0-2.500 2-5 5-9z"/></svg><div><i id="bW" style="background:#5a9cb5"></i></div></div>
   </div>
-  <div id="right">
-    <div id="clock"></div>
-    <div class="tb"><button id="oI">Вещи</button><button id="oM">Карта</button><button id="oS" aria-label="Звук">Звук</button></div>
-    <div id="quest" hidden></div>
-  </div>
-  <div id="toast" aria-live="polite"></div>
-  <div id="bottom"><button id="prompt" hidden></button><div id="ammo"></div><div id="hot"></div></div>
+  <div id="clk"></div><div id="amm" hidden></div><div id="log" aria-live="polite"></div><div id="reg"></div>
 </div>
-<div id="modal" hidden></div>
-<div id="title">
-  <h1>The Only <br>One</h1>
-  <p>Мир обнесён стеной. Еду, оружие и лекарства придётся искать самому. Что делать дальше, никто не подскажет.</p>
-  <div class="row"><button class="bt" id="go">Начать</button><button class="bt alt" id="fresh" hidden>Новая игра</button></div>
-  <ul class="keys">
-    <li><b>WASD</b><span>идти, Shift — бежать</span></li>
-    <li><b>Мышь</b><span>целиться и бить, 1–6 — оружие</span></li>
-    <li><b>E</b><span>взять, открыть, починить</span></li>
-    <li><b>R, H</b><span>перезарядка, лечение</span></li>
-    <li><b>Tab, M</b><span>вещи, карта</span></li>
-  </ul>
-  <ul class="tk">
-    <li><b>Левый палец</b><span>идти, до упора — бежать</span></li>
-    <li><b>Правый палец</b><span>целиться и стрелять, тап — удар по ближайшему</span></li>
-  </ul>
-</div>
-<div id="cred" hidden><div>
+<div id="ttl">
   <h1>The Only One</h1>
-  <p>Ворота открылись. Ты единственный, кто смог выбраться.</p>
-  <p id="stat"></p>
-  <p>Идея и дизайн: автор игры<br>Код и графика демо: Claude</p>
-  <button class="bt" id="back">Вернуться на карту</button>
-</div></div>
+  <p>Осень. Туман. Стена до самого неба. Ты проснулся в палатке и не знаешь, есть ли здесь кто-то ещё.</p>
+  <div class="row"><button class="bt" id="go" disabled>Загрузка мира</button><button class="bt alt" id="new" hidden>Новая игра</button></div>
+  <div class="keys"><span><b>WASD</b> идти</span><span><b>Мышь</b> смотреть</span><span><b>Shift</b> бежать</span><span><b>Пробел</b> прыжок</span><span><b>E</b> взять, держать: обыскать и рубить</span><span><b>F</b> фонарь</span><span><b>Tab</b> вещи</span><span><b>C</b> крафт</span><span><b>1–7</b> оружие</span><span><b>ЛКМ</b> стрелять</span><span><b>ПКМ</b> целиться</span><span><b>R</b> перезарядка</span><span><b>M</b> звук</span></div>
 </div>
-<script src="art.js"></script>
-<script src="world.js"></script>
-<script src="stations.js"></script>
-<script src="game.js"></script>
+<div id="mod" hidden></div>
+</div>
+<script type="module" src="game.js"></script>
 </body>
 </html>
