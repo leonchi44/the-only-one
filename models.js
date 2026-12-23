@@ -117,8 +117,8 @@ export const S={
 // ===== камень и руда =====
 const rockAt=(b,x,y,z,r,c,s)=>{const g=new THREE.DodecahedronGeometry(r);g.scale(1.12,.86,.95);b.add('concrete',flat(g),x,y,z,{c,ry:s*2.3,rx:s*.4})};
 const bits=(b,n,c,r,key='white')=>{for(let i=0;i<n;i++){const a=i*2.4+R(i,n)*.5,e=.12+R(i,n+1)*.72,q=Math.sqrt(1-e*e);b.add(key,flat(new THREE.OctahedronGeometry(r*(.7+R(i,n+2)*.7))),Math.cos(a)*q*.86,.18+e*.62,Math.sin(a)*q*.76,{c,rx:i,ry:i*2})}};
-export const ORE={stone:{n:'Камень',c:'#8d8a80',t:1,q:8},coal:{n:'Уголь',c:'#1d1d22',t:1,q:6},iron:{n:'Железная руда',c:'#b8602c',t:2,q:8},tin:{n:'Оловянная руда',c:'#7fae9f',t:2,q:8},alu:{n:'Алюминиевая руда',c:'#e6e4da',t:2,q:8},titan:{n:'Титановая руда',c:'#6a86d6',t:3,q:7}};
-export const oreMesh=k=>{const b=new B();rockAt(b,0,.32,0,.82,k=='coal'?'#6f6c68':'#8f8b80',1);rockAt(b,.62,.16,.3,.42,'#7f7c74',2);rockAt(b,-.55,.14,-.42,.38,'#99958a',3);if(k!='stone')bits(b,13,ORE[k].c,.15);return b.build()};
+export const ORE={stone:{n:'Камень',c:'#8d8a80',t:1,q:8,g:'stone'},coal:{n:'Уголь',c:'#1d1d22',t:1,q:7,g:'coal'},sulf:{n:'Сера',c:'#d8c23a',t:1,q:7,g:'sulf'},iron:{n:'Железная руда',c:'#b8602c',t:2,q:9,g:'ironore'},copper:{n:'Медная руда',c:'#3f9f86',t:2,q:8,g:'copperore'},tin:{n:'Оловянная руда',c:'#b9c8c4',t:2,q:8,g:'tinore'},alu:{n:'Алюминиевая руда',c:'#d99a86',t:2,q:8,g:'aluore'},lead:{n:'Свинцовая руда',c:'#4d5470',t:3,q:6,g:'leadore'},titan:{n:'Титановая руда',c:'#6a86d6',t:3,q:7,g:'titanore'},pallad:{n:'Палладиевая руда',c:'#e8e0f4',t:3,q:4,g:'palore'},uran:{n:'Урановая руда',c:'#7fe04a',t:4,q:5,g:'uranore'}};
+export const oreMesh=k=>{const b=new B();rockAt(b,0,.32,0,.82,k=='coal'?'#6f6c68':'#8f8b80',1);rockAt(b,.62,.16,.3,.42,'#7f7c74',2);rockAt(b,-.55,.14,-.42,.38,'#99958a',3);if(k!='stone')bits(b,13,ORE[k].c,.15,k=='uran'?'glow':'white');return b.build()};
 export const rubble=()=>{const b=new B();for(let i=0;i<7;i++)rockAt(b,(R(i,71)-.5)*1.3,.04,(R(i,72)-.5)*1.2,.1+R(i,73)*.13,'#7f7c74',i);return b.build()};
 const lump=(c,k='white')=>b=>{for(const[x,z,r,i]of[[-.06,.02,.07,1],[.06,.05,.06,2],[.02,-.06,.055,3]]){const g=new THREE.DodecahedronGeometry(r);b.add(k,flat(g),x,r*.7,z,{c,ry:i,rx:i*.6})}};
 // рукоять вдоль x, лезвие к +z
@@ -181,13 +181,6 @@ export const IT={
  am1:{n:'Патроны',d:'Для пистолетов и револьвера',q:6,m:b=>{b.box('plank',0,0,0,.2,.07,.13,{c:'#8f6a48'});for(let i=0;i<8;i++)b.cyl('white',-.066+i%4*.044,.06,i>3?.03:-.03,.013,.015,.055,6,{c:'#c99a4a'})}},
  am2:{n:'Винтовочные патроны',d:'Для автомата и снайперки',q:10,m:b=>{b.box('green',0,0,0,.22,.07,.12,{c:'#8f9a72'});for(let i=0;i<8;i++){b.cyl('white',-.075+i%4*.05,.06,i>3?.028:-.028,.013,.014,.08,6,{c:'#c99a4a'});b.cyl('white',-.075+i%4*.05,.14,i>3?.028:-.028,.003,.011,.035,6,{c:'#a86a44'})}}},
  am3:{n:'Дробь',d:'Для дробовика',q:4,m:b=>{b.box('plank',0,0,0,.21,.06,.13,{c:'#6f5a48'});for(let i=0;i<6;i++){b.cyl('white',-.06+i%3*.06,.05,i>2?.03:-.03,.02,.02,.075,7,{c:'#a83a2a'});b.cyl('white',-.06+i%3*.06,.045,i>2?.03:-.03,.022,.022,.025,7,{c:'#c9a04a'})}}}};
-// ===== рецепты: at — где делать, n — сколько выходит, up — улучшение =====
-const tool=(id,k,n,at)=>({id,cat:0,at,need:{[k]:n,rope:1}});
-export const CATS=['Инструменты','Лагерь','Еда и лечение','Оружие','Патроны'];
-export const RC=[tool('axe1','wood',20),tool('pick1','wood',35),tool('axe2','stone',20),tool('pick2','stone',35),tool('axe','iron',20,'bench'),tool('pick3','iron',35,'bench'),tool('axe4','titan',20,'bench'),tool('pick4','titan',35,'bench'),
- {id:'rope',cat:1,need:{cloth:2}},{id:'tentkit',cat:1,need:{cloth:10,wood:30}},{id:'benchkit',cat:1,need:{wood:25,stone:10}},{id:'firekit',cat:1,need:{wood:8,stone:6}},{id:'waterkit',cat:1,need:{wood:15,cloth:4,rope:1}},
- {id:'bandage',cat:2,need:{cloth:2}},{id:'medkit',cat:2,need:{bandage:3,mushroom:2}},{id:'soup',cat:2,at:'fire',need:{mushroom:2,beans:1,water:1}},{id:'tea',cat:2,at:'fire',need:{berries:4,water:1}},{id:'potion',cat:2,at:'fire',need:{mushroom:4,berries:3,water:1}},
- {id:'gunH',cat:3,at:'bench',need:{iron:10,scrap:20,rope:2}},{id:'gunR',cat:3,at:'bench',need:{iron:25,alu:15}},{id:'gunP',cat:3,at:'bench',need:{tin:10,iron:25,titan:5,alu:5}},{id:'gunA',cat:3,at:'bench',need:{tin:25,iron:25}},{id:'gunS',cat:3,at:'bench',need:{tin:25,iron:25}},{id:'gunD',cat:3,at:'bench',need:{tin:25,iron:25}},
- {id:'gunA',up:1,cat:3,at:'bench',need:{titan:10}},{id:'gunS',up:1,cat:3,at:'bench',need:{titan:10}},{id:'gunD',up:1,cat:3,at:'bench',need:{titan:10}},
- {id:'am1',n:12,cat:4,at:'bench',need:{scrap:3,coal:2}},{id:'am2',n:15,cat:4,at:'bench',need:{scrap:4,coal:3,tin:1}},{id:'am3',n:8,cat:4,at:'bench',need:{scrap:3,coal:2}}];
 export const itemMesh=(id,up)=>{const b=new B();IT[id].m(b,up);return b.build()};
+
+export {lump,axeM,pickM,GM,tube,grip,guard,flat,DK,LT,R};
